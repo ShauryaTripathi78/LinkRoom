@@ -15,7 +15,11 @@ const server = createServer(app);
 connectToSocket(server);
 
 const PORT = process.env.PORT || 8000;
-const MONGODB_URI = process.env.MONGODB_URI;
+const RAW_MONGODB_URI = (process.env.MONGODB_URI || "").trim();
+const MONGODB_URI = RAW_MONGODB_URI
+    .replace(/^MONGODB_URI\s*=\s*/i, "")
+    .replace(/^["']|["']$/g, "")
+    .trim();
 const FRONTEND_URL = process.env.FRONTEND_URL
     ? process.env.FRONTEND_URL.trim().replace(/\/$/, "")
     : "*";
@@ -55,6 +59,12 @@ const startServer = async () => {
 
     } catch (error) {
         console.error("Backend Error:", error.message);
+        console.error(
+            "MONGODB_URI check -> startsWith mongodb:",
+            MONGODB_URI.startsWith("mongodb://") || MONGODB_URI.startsWith("mongodb+srv://"),
+            "| length:",
+            MONGODB_URI.length
+        );
         process.exit(1);
     }
 };
