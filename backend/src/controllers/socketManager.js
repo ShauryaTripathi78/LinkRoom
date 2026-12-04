@@ -17,9 +17,13 @@ const findUserRoom = (socketId) => {
 };
 
 export const connectToSocket = (server) => {
+    const allowedOrigin = process.env.FRONTEND_URL
+        ? process.env.FRONTEND_URL.trim().replace(/\/$/, "")
+        : "*";
+
     const io = new Server(server, {
         cors: {
-            origin: "*",
+            origin: allowedOrigin,
             methods: ["GET", "POST"],
             allowedHeaders: ["*"],
             credentials: true

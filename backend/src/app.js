@@ -16,14 +16,23 @@ connectToSocket(server);
 
 const PORT = process.env.PORT || 8000;
 const MONGODB_URI = process.env.MONGODB_URI;
+const FRONTEND_URL = process.env.FRONTEND_URL
+    ? process.env.FRONTEND_URL.trim().replace(/\/$/, "")
+    : "*";
 
-app.use(cors());
+app.use(cors({
+    origin: FRONTEND_URL,
+}));
 
 app.use(express.json({ limit: "40kb" }));
 app.use(express.urlencoded({
     limit: "40kb",
     extended: true
 }));
+
+app.get("/", (req, res) => {
+    res.json({ status: "LinkRoom backend is running" });
+});
 
 app.use("/api/v1/users", userRoutes);
 
